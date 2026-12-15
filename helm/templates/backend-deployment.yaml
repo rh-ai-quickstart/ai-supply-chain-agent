@@ -96,6 +96,9 @@ spec:
               value: {{ $stackModel | quote }}
             - name: GENERAL_SIMULATION_BASE_URL
               value: {{ .Values.backend.env.GENERAL_SIMULATION_BASE_URL | quote }}
+            # false: gen-sim's agent may not call run_ingestion_pull mid-query.
+            - name: GENERAL_SIMULATION_ALLOW_LIVE_INGESTION
+              value: {{ .Values.backend.env.GENERAL_SIMULATION_ALLOW_LIVE_INGESTION | default "false" | toString | quote }}
             # Optional override for air-gapped / egress-restricted clusters.
             # Format: "Name|https://feed.example/rss;Other|https://..."
             # Empty uses built-in BBC + Guardian feeds (requires HTTPS egress).

@@ -51,6 +51,11 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].env
           content:
+            name: GENERAL_SIMULATION_ALLOW_LIVE_INGESTION
+            value: "false"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
             name: NEWS_FEED_URLS
             value: ""
       - equal:
@@ -136,3 +141,14 @@ tests:
     asserts:
       - hasDocuments:
           count: 0
+
+  - it: lets operators opt in to gen-sim live ingestion
+    set:
+      backend.enabled: true
+      backend.env.GENERAL_SIMULATION_ALLOW_LIVE_INGESTION: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: GENERAL_SIMULATION_ALLOW_LIVE_INGESTION
+            value: "true"
