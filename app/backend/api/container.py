@@ -88,6 +88,7 @@ class Container:
         self.general_simulation_client = GeneralSimulationClient(
             base_url=settings.general_simulation_base_url,
             timeout=settings.general_simulation_timeout_seconds,
+            allow_live_ingestion=settings.general_simulation_allow_live_ingestion,
         )
         self.general_simulation_service = GeneralSimulationService(
             client=self.general_simulation_client

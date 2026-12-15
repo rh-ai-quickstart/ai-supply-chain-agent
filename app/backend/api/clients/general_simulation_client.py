@@ -15,9 +15,13 @@ class GeneralSimulationClient:
         base_url: str | None = None,
         timeout: int = 120,
         session: Optional[requests.Session] = None,
+        allow_live_ingestion: bool = False,
     ):
         self.base_url = (base_url or _DEFAULT_BASE_URL).rstrip("/")
         self.timeout = timeout
+        # Forwarded on /query. False keeps gen-sim's agent from calling
+        # run_ingestion_pull (e.g. pulling the full live OpenSky feed) mid-query.
+        self.allow_live_ingestion = allow_live_ingestion
         self._session = session or requests.Session()
 
     def _request_json(
@@ -93,10 +97,12 @@ class GeneralSimulationClient:
         payload = {
             "question": question,
             "scenario_id": scenario_id,
+            "allow_live_ingestion": self.allow_live_ingestion,
         }
         logger.info(
-            "GeneralSimulation query: scenario=%s question=%r",
+            "GeneralSimulation query: scenario=%s allow_live_ingestion=%s question=%r",
             scenario_id,
+            self.allow_live_ingestion,
             question[:80],
         )
         return self._request_json(

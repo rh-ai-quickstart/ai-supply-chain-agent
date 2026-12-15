@@ -51,6 +51,9 @@ class Settings:
     # General-simulation upstream service
     general_simulation_base_url: str = "http://localhost:8000"
     general_simulation_timeout_seconds: int = 120
+    # When false (default), general-simulation's agent cannot call
+    # run_ingestion_pull mid-query and reasons over seeded data only.
+    general_simulation_allow_live_ingestion: bool = False
 
     # News RSS
     news_feed_urls_raw: str = ""
@@ -89,6 +92,9 @@ class Settings:
             ),
             general_simulation_timeout_seconds=_env_int(
                 "GENERAL_SIMULATION_TIMEOUT_SECONDS", 120
+            ),
+            general_simulation_allow_live_ingestion=_env_bool(
+                "GENERAL_SIMULATION_ALLOW_LIVE_INGESTION", default=False
             ),
             news_feed_urls_raw=os.getenv("NEWS_FEED_URLS", ""),
             news_user_agent=os.getenv("NEWS_USER_AGENT") or None,

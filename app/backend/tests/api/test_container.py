@@ -47,6 +47,14 @@ def test_settings_from_env_reads_core_overrides(monkeypatch):
     assert settings.llama_stack_openai_model == "external-model/Qwen"
     assert settings.knowledge_bases_store_path == "/tmp/kb-test.json"
     assert settings.git_commit == "abc123"
+    assert settings.general_simulation_allow_live_ingestion is False
+
+
+def test_settings_from_env_reads_allow_live_ingestion(monkeypatch):
+    monkeypatch.setenv("GENERAL_SIMULATION_ALLOW_LIVE_INGESTION", "true")
+    assert Settings.from_env().general_simulation_allow_live_ingestion is True
+    monkeypatch.setenv("GENERAL_SIMULATION_ALLOW_LIVE_INGESTION", "false")
+    assert Settings.from_env().general_simulation_allow_live_ingestion is False
 
 
 def test_container_injects_shared_clients_into_chat_agent():
@@ -56,6 +64,7 @@ def test_container_injects_shared_clients_into_chat_agent():
         llama_stack_openai_model="openai-model",
         general_simulation_base_url="http://gen-sim:8000",
         general_simulation_timeout_seconds=33,
+        general_simulation_allow_live_ingestion=True,
         knowledge_bases_store_path="/tmp/kb-container-test.json",
     )
     container = Container(settings)
@@ -66,6 +75,7 @@ def test_container_injects_shared_clients_into_chat_agent():
     assert container.agent_service.get_tool("general_simulation") is None
     assert container.general_simulation_client.base_url == "http://gen-sim:8000"
     assert container.general_simulation_client.timeout == 33
+    assert container.general_simulation_client.allow_live_ingestion is True
     assert container.scenario_create_service is not None
     assert container.readiness_service is not None
     assert container.primary_llama_client.model == "stack-model"

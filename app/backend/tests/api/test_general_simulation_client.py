@@ -43,7 +43,16 @@ def test_query_success():
     assert session.post.call_args.kwargs["json"] == {
         "question": "Which flights?",
         "scenario_id": "opensky-uk-closure-001",
+        "allow_live_ingestion": False,
     }
+
+
+def test_query_forwards_allow_live_ingestion_when_enabled():
+    session = MagicMock()
+    session.post.return_value = _json_response({"answer": "ok"})
+    client = GeneralSimulationClient(session=session, allow_live_ingestion=True)
+    client.query("q", "s1")
+    assert session.post.call_args.kwargs["json"]["allow_live_ingestion"] is True
 
 
 def test_query_timeout():
