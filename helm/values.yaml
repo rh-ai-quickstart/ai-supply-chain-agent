@@ -98,6 +98,10 @@ general-simulation:
         id: gpt-oss-120b
         device: gpu
   api:
+    # Exclude "aviation" so the agent's run_ingestion_pull tool cannot pull the
+    # full live OpenSky feed (~13k aircraft, uncapped) from the cluster mid-query.
+    # OpenSky data is seeded from the laptop instead (make seed / seed.opensky).
+    enabledDomains: "shipping"
     waitFor:
       enabled: true
       timeoutSeconds: 300
