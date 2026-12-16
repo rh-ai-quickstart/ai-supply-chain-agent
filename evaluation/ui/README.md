@@ -90,8 +90,8 @@ the system libraries required by Chromium.
 The OpenShift AI Workbench integration normally injects `MLFLOW_TRACKING_URI`.
 `make run-eval` sets `MLFLOW_TRACKING_AUTH=kubernetes-namespaced`. When `oc` is
 available and logged in, Make supplies `oc whoami --show-token` as
-`MLFLOW_TRACKING_TOKEN` and `oc project -q` as `MLFLOW_WORKSPACE`; explicitly
-set values take precedence. Without an `oc` token, MLflow can use the
+`MLFLOW_TRACKING_TOKEN` and the target `NAMESPACE` as `MLFLOW_WORKSPACE`;
+explicitly set values take precedence. Without an `oc` token, MLflow can use the
 Workbench service-account token or kubeconfig credentials. For a local run,
 log in with `oc login` and select a namespace that has access to the MLflow
 workspace. `make run-eval` also discovers the frontend Route named
