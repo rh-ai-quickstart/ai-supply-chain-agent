@@ -746,7 +746,7 @@ _rerun-eval-only: export MLFLOW_GENAI_EVAL_MAX_WORKERS := $(EVAL_JUDGE_MAX_CONCU
 _rerun-eval-only: export MLFLOW_GENAI_EVAL_MAX_SCORER_WORKERS := $(EVAL_JUDGE_MAX_CONCURRENT_SCORERS)
 _rerun-eval-only: export MLFLOW_TRACKING_AUTH := kubernetes-namespaced
 _rerun-eval-only: export MLFLOW_TRACKING_TOKEN = $(if $(strip $(RUN_EVAL_MLFLOW_TOKEN_INPUT)),$(RUN_EVAL_MLFLOW_TOKEN_INPUT),$(shell oc whoami --show-token 2>/dev/null))
-_rerun-eval-only: export MLFLOW_WORKSPACE = $(if $(strip $(RUN_EVAL_MLFLOW_WORKSPACE_INPUT)),$(RUN_EVAL_MLFLOW_WORKSPACE_INPUT),$(shell oc project -q 2>/dev/null))
+_rerun-eval-only: export MLFLOW_WORKSPACE = $(if $(strip $(RUN_EVAL_MLFLOW_WORKSPACE_INPUT)),$(RUN_EVAL_MLFLOW_WORKSPACE_INPUT),$(NAMESPACE))
 ifneq ($(strip $(EVAL_OUTPUT_DIR)),)
 _rerun-eval-only: export EVAL_OUTPUT_DIR := $(EVAL_OUTPUT_DIR)
 endif
@@ -765,7 +765,7 @@ download-eval:
 _download-eval: export MLFLOW_TRACKING_URI := $(MLFLOW_TRACKING_URI)
 _download-eval: export MLFLOW_TRACKING_AUTH := kubernetes-namespaced
 _download-eval: export MLFLOW_TRACKING_TOKEN = $(if $(strip $(RUN_EVAL_MLFLOW_TOKEN_INPUT)),$(RUN_EVAL_MLFLOW_TOKEN_INPUT),$(shell oc whoami --show-token 2>/dev/null))
-_download-eval: export MLFLOW_WORKSPACE = $(if $(strip $(RUN_EVAL_MLFLOW_WORKSPACE_INPUT)),$(RUN_EVAL_MLFLOW_WORKSPACE_INPUT),$(shell oc project -q 2>/dev/null))
+_download-eval: export MLFLOW_WORKSPACE = $(if $(strip $(RUN_EVAL_MLFLOW_WORKSPACE_INPUT)),$(RUN_EVAL_MLFLOW_WORKSPACE_INPUT),$(NAMESPACE))
 _download-eval: export EVAL_RUN_NAME := $(EVAL_RUN_NAME)
 _download-eval: export EVAL_DOWNLOAD_DIR := $(EVAL_DOWNLOAD_DIR)
 _download-eval:
@@ -782,10 +782,10 @@ _run-eval: export MLFLOW_GENAI_EVAL_MAX_WORKERS := $(EVAL_JUDGE_MAX_CONCURRENT_S
 _run-eval: export MLFLOW_GENAI_EVAL_MAX_SCORER_WORKERS := $(EVAL_JUDGE_MAX_CONCURRENT_SCORERS)
 _run-eval: export MLFLOW_TRACKING_AUTH := kubernetes-namespaced
 # MLflow's Kubernetes auth provider may not resolve every OpenShift kubeconfig
-# credential plugin. Prefer explicit user values, otherwise use the active oc
-# login; in-cluster Workbenches can fall back to their service-account files.
+# credential plugin. Prefer explicit user values; otherwise scope MLflow to the
+# target namespace. In-cluster Workbenches can fall back to their service account.
 _run-eval: export MLFLOW_TRACKING_TOKEN = $(if $(strip $(RUN_EVAL_MLFLOW_TOKEN_INPUT)),$(RUN_EVAL_MLFLOW_TOKEN_INPUT),$(shell oc whoami --show-token 2>/dev/null))
-_run-eval: export MLFLOW_WORKSPACE = $(if $(strip $(RUN_EVAL_MLFLOW_WORKSPACE_INPUT)),$(RUN_EVAL_MLFLOW_WORKSPACE_INPUT),$(shell oc project -q 2>/dev/null))
+_run-eval: export MLFLOW_WORKSPACE = $(if $(strip $(RUN_EVAL_MLFLOW_WORKSPACE_INPUT)),$(RUN_EVAL_MLFLOW_WORKSPACE_INPUT),$(NAMESPACE))
 _run-eval:
 	@if [ -z "$$EVAL_UI_URL" ]; then echo "EVAL_UI_URL is unset and Route $(HELM_RELEASE)-frontend was not found in namespace $(NAMESPACE); set EVAL_UI_URL or pass the correct NAMESPACE and HELM_RELEASE" >&2; exit 1; fi
 	@echo ">>> Evaluating UI at $$EVAL_UI_URL"

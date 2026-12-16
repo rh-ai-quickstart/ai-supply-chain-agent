@@ -370,6 +370,15 @@ into [OpenShift AI](https://www.redhat.com/en/products/ai/openshift-ai).
 With MLflow, you can trace backend chat requests and evaluate the agent's responses.
 This requires an OpenShift AI MLflow tracking server and an OpenAI-compatible judge model endpoint.
 
+For MLflow to be used with the namespace where the application is deployed you will to lable it with:
+
+```
+oc label namespace <your namespace> opendatahub.io/dashboard=true
+```
+
+If you do don't have the priviledges required to do that you may need your administrator to label
+the namespace for you.
+
 To get the tracking URI from the default OpenShift AI MLflow resource named `mlflow` using oc run:
 
 ```bash
